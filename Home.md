@@ -1,3 +1,43 @@
-Welcome to the sacred-sdk wiki!
+# SacredSDK
 
-git@github.com:bssth/sacred-sdk.wiki.git
+A Lua modding toolkit for **Sacred Gold** (Ascaron, 2004) that lets you add
+quests, dialog, NPCs and behavior **without touching a single vanilla game file**.
+Mods are written in Lua, live under `custom/`, and are loaded by a thin proxy DLL
+injected at startup.
+
+> Verified on the **Sacred Gold Steam** edition, build **2.0.2.28** (2006-10-13).
+> The GOG edition works identically (same code, no DRM wrapper).
+
+## What you can do
+
+- **Author quests & dialog from scratch** in Lua — state machines, journal
+  entries, branching, inline text — baked to Sacred's native bytecode.
+- **Spawn living NPCs at runtime** — guards, enemies, quest-givers, companions —
+  set their stance, faction, equipment, level and AI, no FunkCode edits.
+- **Give an NPC custom spoken dialog** that renders in the game's own talk window
+  ([Dialog Text](Dialog-Text)).
+- **React to game events** from Lua — trigger handlers, talk detection, per-tick
+  callbacks, world-load hooks.
+- **Mutate vanilla content** safely — load the decompiled originals and rewrite
+  them, byte-perfect round-trip.
+
+## Start here
+
+| If you want to… | Read |
+|---|---|
+| Install the SDK | [Installation](Installation) |
+| Write your first mod | [Writing Your First Mod](Writing-Your-First-Mod) |
+| Author quests, dialog & state | [Quests and Dialog Authoring](Quests-and-Dialog-Authoring) |
+| Spawn NPCs & companions at runtime | [Runtime NPCs](Runtime-NPCs) |
+| Give an NPC custom talk-window text | [Dialog Text](Dialog-Text) |
+| Look up a `sacred.*` function | [Lua API Reference](Lua-API-Reference) |
+| Understand how the SDK works internally | [Reverse Engineering](Reverse-Engineering) |
+
+## Design rules
+
+- **The vanilla install is never modified.** Everything lives under `<game>/custom/`.
+- **Runtime replay, not file surgery** — content is added by spawning/scripting at
+  runtime or by serving generated `.bin`/`global.res` files through a read-time
+  redirect, never by editing Sacred's `.bin` structs in place.
+- **Native where possible** — the SDK drives Sacred's own engine paths (its dialog
+  resolver, quest registry, AI) rather than drawing its own UI over the top.
