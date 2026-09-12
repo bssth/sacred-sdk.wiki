@@ -104,14 +104,45 @@ cap:dismiss()                  -- stop following, restore neutral AI
 `make_companion` makes the NPC leash to the hero and treat him as friend (the
 follow/fight behavior is independent of the roster UI).
 
-> **Known limitation — the on-screen companion *roster panel*.** Companions follow
-> and fight correctly, but a **runtime-spawned** companion does not yet appear as a
-> face in the escort/companion panel. That panel is driven by the engine's
-> quest-NPC array (`cQuestMgr+0x31c`), and a runtime quest creates no entry in it —
-> vanilla creates the entry at quest *registration*, a path the runtime layer
-> doesn't trigger. A native fix (creating the entry with the engine's own
-> allocator) is in progress; `sacred.roster_dump()` is the diagnostic. There is
-> deliberately **no custom-overlay panel** — the SDK stays on native engine paths.
+Companions also show up in the game's own escort panel: the SDK registers them
+in the hero's party vector through the engine's own command, the same one the
+script keyword `follow` uses (`sacred.npc_roster_add` / `roster_remove`, and
+`sacred.roster_dump()` as the diagnostic).
+
+## Shop keepers and trainers
+
+A merchant, a blacksmith or a master of combat arts is not a special creature
+type — it is a flag opcode in the creature's own CreateNPC record, and the talk
+path opens the shop window when it sees the matching bit. The SDK ships the three
+templates:
+
+```lua
+local N = require "npcobj"
+
+N.spawn_template("merchant", { type = NPC.MERCHANT, name = "res:MY_TRADER",
+                               pos = "CPOS:HERO" })
+N.spawn_template("smith",    { type = NPC.SMITH,    name = "res:MY_SMITH" })
+N.spawn_template("trainer",  { type = NPC.MASTER_OF_COMBAT_ARTS, name = "res:MY_MASTER" })
+```
+
+Talking to them opens the trade, forge and trainer windows — the real ones, with
+the engine's own stock and prices. Any creature type can carry the flag, so a
+farmer can run a shop if that is what your quest needs.
+
+## The glyph over the head, and dialog nodes
+
+The "!" and "?" over a quest giver belong to the **dialog node** the NPC is bound
+to, not to the creature. Once an NPC is bound (`bind_quest`), both of the vanilla
+records work on it:
+
+```lua
+giver:icon("offer")            -- the "!"  (also "handin" = "?", "none")
+giver:node("MY_SECOND_NODE")   -- move him to another node: window AND glyph
+giver:node(nil)                -- unbind: no dialog, no glyph
+```
+
+That is how a shipped quest walks a giver from "I have work for you" to "come
+back when it is done" to "hand it in".
 
 ## Lifecycle
 

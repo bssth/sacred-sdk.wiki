@@ -12,6 +12,12 @@ injected at startup.
 
 - **Author quests & dialog from scratch** in Lua — state machines, journal
   entries, branching, inline text — baked to Sacred's native bytecode.
+- **Register a quest with the engine itself** so the game writes its journal
+  entry, plays its fanfares and keeps its state in the savegame
+  ([Native Quests](Native-Quests)).
+- **Use the engine's own verbs** — rewards, timers, sounds, area triggers,
+  objective counters, compass, chests, shop windows, cut scenes — one Lua builder
+  per shipped record ([Vanilla Verbs](Vanilla-Verbs)).
 - **Spawn living NPCs at runtime** — guards, enemies, quest-givers, companions —
   set their stance, faction, equipment, level and AI, no FunkCode edits.
 - **Give an NPC custom spoken dialog** that renders in the game's own talk window
@@ -28,6 +34,10 @@ injected at startup.
 | Install the SDK | [Installation](Installation) |
 | Write your first mod | [Writing Your First Mod](Writing-Your-First-Mod) |
 | Author quests, dialog & state | [Quests and Dialog Authoring](Quests-and-Dialog-Authoring) |
+| Let the engine run your quest | [Native Quests](Native-Quests) |
+| Reach for a vanilla record | [Vanilla Verbs](Vanilla-Verbs) |
+| Place chests and clickable objects | [World Objects](World-Objects) |
+| Stage a cut scene | [Cut Scenes](Cut-Scenes) |
 | Spawn NPCs & companions at runtime | [Runtime NPCs](Runtime-NPCs) |
 | Give an NPC custom talk-window text | [Dialog Text](Dialog-Text) |
 | Look up a `sacred.*` function | [Lua API Reference](Lua-API-Reference) |

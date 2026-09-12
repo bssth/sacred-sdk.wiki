@@ -195,6 +195,13 @@ during play. See `examples/08_questfsm.lua`.
 
 ## Registering a brand-new quest
 
+> There are two ways to do this now. The one below writes a journal entry by
+> hand and is still the lightest option when all you want is a line in the
+> journal. The other — **[Native Quests](Native-Quests)** — puts your quest id in
+> the engine's own quest registry, after which the game writes the entry itself,
+> picks the category, plays the accept and solved fanfares, runs the `QIS_*`
+> hooks and keeps the state in the savegame. Prefer it for a real quest.
+
 `q.log_entry` mutates an *existing* quest-display entry. For a brand-new
 `quest_id` that vanilla never declared, register it with the engine first, then
 populate it. Do the register from `sacred.on_world_load` so the entry exists

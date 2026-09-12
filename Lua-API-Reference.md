@@ -16,6 +16,7 @@ hero pointer isn't resolved yet (menu / loading) they return `nil`/`false`.
 - [Runtime triggers & ctx](#runtime-triggers--ctx)
 - [NPCs (runtime)](#npcs-runtime)
 - [Quest book](#quest-book)
+- [Sections, objects and names](#sections-objects-and-names)
 - [State / vars](#statevars)
 - [Hero / player](#hero--player)
 - [Data tables](#data-tables)
@@ -165,6 +166,36 @@ Read and write Sacred's quest-display registry at runtime. Register from
 | `sacred.questbook_dump()` | Diagnostic: log every registry entry's fields. |
 | `sacred.hide_other_quests()` | Hide all non-SDK quests from the journal/map this tick (idempotent; call from `on_tick`). Returns hidden count. |
 | `sacred.hide_vanilla_quests([on=true])` | Persistently suppress every non-SDK quest at journal-build time (race-free); call once. |
+| `sacred.questbook_track(quest_id [, handle])` | Put this quest in its compass column (story column for ids ≤ 99, side column above), optionally following a creature. |
+| `sacred.questbook_clear_marker()` | Clear the forced primary arrow (the engine's slot-3 marker). |
+
+### The engine's quest registry
+
+The registry the game itself drives — see [Native Quests](Native-Quests). These
+are what `nativequest.lua` uses; a quest id in the registry also makes the
+`SetUpQuest` / `TriggerQuest` / `ExitQuest` / `LoseQuest` records work on it.
+
+| Function | Description |
+|---|---|
+| `sacred.quest_register(id, name)` | Put `id` in the engine's quest registry (id must be positive). The entry is re-created after every world load and savegame load. |
+| `sacred.quest_state(id)` | The live entry: `{ index, name, flags, setup, entered, done, trigger, on_enter, on_setup, on_exit, on_lose, sdk }`, or `nil`. |
+| `sacred.quest_flags(id [, set, clear])` | Read, or edit, the registry flags of one of **your** quests (bit 0 set up, 1 done, 2 entered). |
+
+---
+
+## Sections, objects and names
+
+The SDK's own script sections, and the engine objects a record can address.
+See [Vanilla Verbs](Vanilla-Verbs) and [World Objects](World-Objects).
+
+| Function | Description |
+|---|---|
+| `sacred.section_define(name, bytes [, owner_quest])` | Define (or replace) an SDK section from record bytes. It enters the engine's section table on the next tick and is found by name like a shipped one. `owner_quest` reinstates the engine's gate: the section stays dead until that quest is set up. |
+| `sacred.section_run(name [, handle])` | Run a section — yours or a shipped one — on the next heartbeat. With a handle, the object behind it becomes the section's context (what a record means by "this object"). |
+| `sacred.name_register(name)` | Give a new object name an id through the engine's own registrar (89 dynamic slots). Without it a `CreateObj` name is dropped and nothing can address the object. |
+| `sacred.object_by_name(name)` | The handle of a named world object. |
+| `sacred.object_at(type, kx, ky [, radius=2])` | The nearest object of that type within `radius` tiles — no name needed. |
+| `sacred.kill_counters()` / `sacred.collect_counters()` | The engine's live objective counters (`{type, left, total, section}`). |
 
 ---
 
@@ -195,6 +226,38 @@ as an integer) — see the [ctx table](#the-ctx-table).
 | `sacred.arm_spawn_teleport(kx, ky)` | Arm a one-shot rewrite of the engine's own campaign start placement to `(kx, ky)`. Call from `on_world_load`. |
 | `sacred.read_save(path)` | Read a hero `.pax` save; returns `{ class_id, class_name, level, gold, xp, underworld }` or `nil`. |
 | `sacred.hero_weapon_dump()` | Diagnostic: log the hero's equip slots + item types. |
+
+### The hero's items
+
+The engine's own inventory: the 19 equipment slots, the backpack grid and the
+quest-item list. `reward.lua` wraps these for the common cases.
+
+| Function | Description |
+|---|---|
+| `sacred.hero_items()` | Every item the hero carries: `{ where = "equip"/"bag"/"quest", slot, ref, type }`. |
+| `sacred.hero_item_count(type)` | How many of that item type the hero has, anywhere. |
+| `sacred.hero_has_item(type)` | True if the hero has at least one. |
+| `sacred.hero_put_item(type)` | Create one and put it in the backpack, through the engine's own `putItem` — a normal item the player can use, sell or drop. |
+| `sacred.hero_take_item(type [, n=1])` | Take items back, the way the engine's own DelOBJ does (held, worn or in the bag). Returns how many went. |
+
+`reward.give_quest_item(type)` uses a different route (the CreateObj quest-item
+operand): it lands on the **quest-item list**, not in the backpack.
+
+### Hero quest bits
+
+The per-hero, per-difficulty bit array in `cStatsManager` — it travels with the
+hero rather than with the world, which makes it the right place for "this hero
+has already done this".
+
+| Function | Description |
+|---|---|
+| `sacred.hero_qbit(n)` | Read bit `n` on the current difficulty. |
+| `sacred.hero_qbit_set(n, on)` | Write it. |
+| `sacred.difficulty()` | The current difficulty index. |
+
+Vanilla uses bits 0..11 and 101..106; the SDK keeps to 150..159. The engine's own
+`SetVarBit` record with the name `"HeroQBit"` writes the same array
+(`Vb.set_var_bit("HeroQBit", n)`).
 
 ---
 

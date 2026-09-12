@@ -7,9 +7,15 @@
 
 **Authoring**
 - [Quests and Dialog Authoring](Quests-and-Dialog-Authoring)
+- [Native Quests](Native-Quests)
 - [Runtime NPCs](Runtime-NPCs)
 - [Dialog Text](Dialog-Text)
 - [Dialog Nodes (catalogue)](Dialog-Nodes)
+
+**The engine's own verbs**
+- [Vanilla Verbs](Vanilla-Verbs)
+- [World Objects](World-Objects)
+- [Cut Scenes](Cut-Scenes)
 
 **Reference**
 - [Lua API Reference](Lua-API-Reference)
