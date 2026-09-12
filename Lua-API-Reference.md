@@ -22,6 +22,7 @@ hero pointer isn't resolved yet (menu / loading) they return `nil`/`false`.
 - [Data tables](#data-tables)
 - [Diagnostics / engine](#diagnostics--engine)
 - [The npcobj wrapper](#the-npcobj-wrapper)
+- [The zones wrapper](#the-zones-wrapper)
 
 ---
 
@@ -385,3 +386,24 @@ guard:save("townguard")          -- persist under a name; N.get("townguard") lat
 | `o:in_dialog()` | Is the player talking to this NPC right now? |
 | `o:on_talk(fn)` | Rising-edge: `fn(self)` once each time the player *starts* talking. Re-arms across death/respawn. |
 | `o:on_talk_end(fn)` | Falling-edge: `fn(self)` once each time the talk window *closes* (use for effects that should land after the player reads the line). |
+
+---
+
+## The zones wrapper
+
+`local Z = require "zones"` — the engine's area triggers and trigger objects,
+with the behaviour an author expects. Full page: [Zones and Barriers](Zones-and-Barriers).
+
+| Call | Description |
+|---|---|
+| `Z.define(name, spec)` | Define a zone. `spec.rect = {x1,y1,x2,y2}`, `spec.records` = vanilla records the engine runs at the step, `on_enter(z, who)` / `on_leave(z)` / `on_inside(z, who)`, `once`, `raw`, `repeat_delay`, `grace`. |
+| `z:arm()` / `z:disarm()` | Register the rectangle with the engine, or take it down. Arm on every world load. |
+| `z:contains(x, y)` / `z:hero_inside()` | Geometry, without the engine. |
+| `Z.get(name)` / `Z.all()` | Look one up, or all of them. |
+| `Z.barrier(name, cells [, opts])` | An invisible blocker over map cells; starts closed. |
+| `b:close()` / `b:open()` / `b:lock()` / `b:unlock()` | Shut the road, or open it. |
+| `Z.line(x1, y1, x2, y2 [, thick])` | Build a straight line of cells for a barrier. |
+
+By default a zone fires **once per entry** (the handler deletes its own rectangle
+and the module puts it back when the hero leaves) because the raw engine trigger
+runs the handler every heartbeat, once per creature inside.

@@ -37,6 +37,7 @@ injected at startup.
 | Let the engine run your quest | [Native Quests](Native-Quests) |
 | Reach for a vanilla record | [Vanilla Verbs](Vanilla-Verbs) |
 | Place chests and clickable objects | [World Objects](World-Objects) |
+| React when the hero walks somewhere, or close a road | [Zones and Barriers](Zones-and-Barriers) |
 | Stage a cut scene | [Cut Scenes](Cut-Scenes) |
 | Spawn NPCs & companions at runtime | [Runtime NPCs](Runtime-NPCs) |
 | Give an NPC custom talk-window text | [Dialog Text](Dialog-Text) |

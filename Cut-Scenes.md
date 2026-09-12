@@ -69,6 +69,26 @@ Measured, every 250 ms, against the actor's queue:
 So sequence the rest from Lua: a tick counter, or simply `Sc.play` for the two
 steps that do queue.
 
+### The two cinema records, and a theory that did not survive the log
+
+There are two records that open the queue, and they are not the same:
+
+| Record | Tag | What it sets |
+|---|---|---|
+| SetCinemaMode | `0x86` | quest-manager flag bits 0 **and** 1, kernel event 0x13 `{3,1}` |
+| SetAnimMode | `0x58` | bit 0 only, the same kernel event |
+
+Reading the record walker suggests a trap in `0x86`: when the hero's action queue
+is empty it calls into the creature layer and **returns from the walker**, which
+would abandon every record after it — exactly the shape of "the scene did
+nothing". Measured 2026-09-12, it does not happen to us: both records queued the
+walk and the animation (queue 0 → 2) *and* the section ran to its very last
+record. The early exit reads the queue of the **section's own creature**, and an
+SDK section runs with no creature at all, so the branch is never taken.
+
+`Vb.anim_mode()` (`0x58`) is in the SDK anyway: it is the smaller hammer — the
+queue without the camera — when all you want is an NPC to perform.
+
 ## Making an NPC speak
 
 `Sc.say(node)` opens a dialog node's window through the Popup record. It needs

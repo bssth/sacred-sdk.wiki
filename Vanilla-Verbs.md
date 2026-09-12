@@ -21,6 +21,7 @@ watched working in game.
 - [The quest lifecycle](#the-quest-lifecycle)
 - [Conditions and variables](#conditions-and-variables)
 - [World objects](#world-objects)
+- [Zones, barriers and section flow](#zones-barriers-and-section-flow)
 - [What does not work from an SDK section](#what-does-not-work-from-an-sdk-section)
 
 ## How it works
@@ -95,8 +96,8 @@ sections are global by default, so they always pay.
 |---|---|---|
 | `Vb.set_timer(id, minutes, section)` | SetTimer `0x38` | **live** — runs `section` later; a game minute is about 2.5 s. The timer is in the savegame, so define the target section at load. |
 | `Vb.del_timer(id)` | DelTimer `0x39` | Cancel it. |
-| `Vb.area_trigger(name, ll, ur)` | SetBaseTrigger `0x04` | **live** — a rectangle; entering it runs the section named `OMO-1<name>`. |
-| `Vb.del_trigger(name)` | DelBaseTrigger `0x05` | Remove it. |
+| `Vb.area_trigger(name, ll, ur)` | SetBaseTrigger `0x04` | **live** — a rectangle; while somebody stands in it the engine runs the section named `OMO-1<name>` **every heartbeat, once per creature**. Use [`zones.lua`](Zones-and-Barriers), which turns that into enter/leave. |
+| `Vb.del_trigger(name)` | DelBaseTrigger `0x05` | **live** — remove it; from inside the handler section this is vanilla's one-shot. |
 | `Vb.call(section)` | CallFunktion `0x16` | **live** — run another section right here. |
 
 ## NPCs
@@ -167,6 +168,27 @@ quest bit, which follows the hero rather than the world).
 `Vb.create_obj`, `Vb.obj_state`, `Vb.fill_chest`, `Vb.mouse_event` and
 `Vb.set_on_kill` / `set_on_collect` / `set_drop` are covered on their own pages:
 [World Objects](World-Objects) and [Native Quests](Native-Quests#objectives).
+
+## Zones, barriers and section flow
+
+Added 2026-09-12, all **live**. The first three have a page of their own —
+[Zones and Barriers](Zones-and-Barriers) — because the raw records need a wrapper
+to be usable.
+
+| Builder | Record | Notes |
+|---|---|---|
+| `Vb.create_trigger(name [, kind])` | CreateTrigger `0x30` | a named trigger **object**, the thing vanilla lays over map cells |
+| `Vb.trigger_patch(name, cells)` | TriggerPatch `0x32` | bind it onto `{x, y}` cells — 16 to a record |
+| `Vb.trigger_state(name, ...)` | SetTriggerState `0x31` | `"open"`, `"close"`, `"lock"`, `"unlock"`; closed + locked **blocks the way** |
+| `Vb.section_restart()` | SectionEnd `0x6f` | run this section again from its first record. Guard it with an `if_` over a variable the section itself changes, or the engine loops forever. Measured: two passes, exactly as intended |
+| `Vb.section_latch([section])` | DeleteFunktionBlock `0x0e` | never run this section (or the named one) again. Measured: three runs, one read. The latch is cleared when the SDK re-injects its section table, so it is per world, not forever |
+| `Vb.activate_quest(qid)` | ActivateQuest `0x75` | make a registry quest the tracked one |
+| `Vb.quest_page(1..4)` | SetQuestInfo `0x57` | the journal tab. Carries no quest id — it writes the entry of the section's **owner** quest, so it only works from `S.define_owned` |
+| `Vb.unset_var_bit(name, bit)` | UnsetVarBit `0x45` | the complement of `S.set_var_bit`; measured 8 → 0 |
+| `Vb.morph(who, type_id)` | Morph `0x4f` | re-type a live creature. Measured: a sheep (544) became a Grey Wolf (569), model and all |
+| `Vb.autosave()` | AutoSave `0x79` | the game's own autosave; the engine saved a second later |
+| `Vb.anim_mode()` | SetAnimMode `0x58` | the queueing half of cinema mode — see [Cut Scenes](Cut-Scenes) |
+| `Vb.fx_at(x, y [, colour, fx])` | Partikel `0x63` | a particle effect at a world position, how vanilla marks a trigger area on the ground. **Careful:** one is fine; a run that placed ten at once ended in an engine crash inside `cGranny::bindTextures`, not reproduced since |
 
 ## What does not work from an SDK section
 

@@ -15,6 +15,7 @@
 **The engine's own verbs**
 - [Vanilla Verbs](Vanilla-Verbs)
 - [World Objects](World-Objects)
+- [Zones and Barriers](Zones-and-Barriers)
 - [Cut Scenes](Cut-Scenes)
 
 **Reference**
