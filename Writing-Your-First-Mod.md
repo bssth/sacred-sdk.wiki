@@ -198,8 +198,9 @@ to pick up Lua edits.
 
 ## Examples
 
-Copy-paste starters live in `custom/lua/examples/`. Drop one into
-`custom/lua/bin/<class>/<name>.lua` and tweak.
+Copy-paste starters live in `sdk/custom/lua/examples/` (the framework tree).
+Drop one into your own `custom/lua/bin/<class>/<name>.lua` and tweak — files
+under `examples/` are never baked, so copying is the point.
 
 | File | Purpose |
 |---|---|
