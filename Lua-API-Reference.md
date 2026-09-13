@@ -36,10 +36,23 @@ relative to the game install root.
 | `sacred.log(msg)` | Write a line to `sdk_loaded.log` and the overlay ring. |
 | `sacred.read_file(rel)` | Read any file under `<game>/` and return its bytes. |
 | `sacred.write_file(rel, bytes)` | Write bytes under `custom/` (used by `text.lua`); returns byte count. |
+| `sacred.disasm(bytes)` | Decompile a whole FunkCode/QuestCode/StartCode blob into the record tables the baker consumes; returns `records, stats` where stats is `{records, mnemonic, hex, bytes}`. |
 
-`package.path` is pre-configured so `require` finds `custom/lua/lib/?.lua` first,
-then the rest of your mod tree. `package.cpath` is deliberately empty (the SDK
-won't load arbitrary DLLs from the script tree).
+`sacred.disasm` is the exact inverse of the baker's encoder — same opcode table —
+and it verifies every record by re-encoding it, so what comes back bakes to the
+same bytes unless you change something. A record the mnemonic vocabulary cannot
+spell comes back as `{"_HEX", "..."}`. This is what lets `vanilla.load` read a
+shipped script with nothing prepared in advance:
+
+```lua
+local recs, stats = sacred.disasm(sacred.read_file("bin/TYPE_NPC_SERAPHIM/FunkCode.bin"))
+-- 125,236 records out of 3.97 MB in 721 ms, measured
+```
+
+`package.path` is pre-configured so `require` finds `custom/lua/lib/?.lua` first
+(yours), then `sdk/custom/lua/lib/?.lua` (the framework's), then the rest of both
+mod trees. `package.cpath` is deliberately empty (the SDK won't load arbitrary
+DLLs from the script tree).
 
 The bake-time builder libraries (`quest`, `dialog`, `state`, `text`, `vanilla`,
 `reward`, `questfsm`, `raw`, `funkcode`, `unsafe`) are documented on

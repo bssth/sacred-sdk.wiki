@@ -107,18 +107,12 @@ payload. The round-trip stays byte-perfect.
 ## Modding vanilla
 
 Instead of authoring from scratch, you can load a vanilla script, mutate it, and
-return the result. Three steps:
+return the result. Nothing to prepare: `v.load` decompiles the game's own `.bin`
+on the spot through `sacred.disasm`, and hands you the same records the baker
+takes back. Measured on a whole shipped script — 125,236 records out of 3.97 MB
+in 721 ms, and baking them back unchanged produced a byte-identical file.
 
-1. Decompile the vanilla file once (writes a large Lua data snapshot you don't
-   edit by hand):
-
-   ```cmd
-   python sdk/re/py/funkcode_decompile_lua.py ^
-       bin/TYPE_NPC_SERAPHIM/FunkCode.bin ^
-       -o custom/lua/_vanilla/bin/TYPE_NPC_SERAPHIM/FunkCode.lua
-   ```
-
-2. Write a transformer mod in `custom/lua/bin/<rel>/<name>.lua`:
+1. Write a transformer mod in `custom/lua/bin/<rel>/<name>.lua`:
 
    ```lua
    local v = require "vanilla"
@@ -128,20 +122,21 @@ return the result. Three steps:
    return recs
    ```
 
-3. Launch Sacred. The first bake takes 2-3 s, then it's instantaneous; restart
-   Sacred to apply edits.
+2. Launch Sacred. The bake decompiles, transforms and re-bakes in a second or
+   two; restart Sacred to apply edits.
 
 ### `vanilla.*` helpers
 
 | Function | Use |
 |---|---|
-| `v.load(rel)` | Read pre-decompiled snapshot into a records list |
+| `v.load(rel)` | The records of a shipped script: the game's own `.bin`, decompiled live, or a snapshot under `_vanilla/` if you made one |
 | `v.gsub_strings(recs, pat, repl)` | Lua-`gsub` over every decoded string arg |
 | `v.gsub_bytes(recs, pat, repl)` | Same, plus inside `_HEX` fallbacks (full coverage) |
 | `v.for_each_op(recs, fn)` | Visit every op of every record |
 | `v.for_each_string(recs, fn)` | Visit every string arg of every op |
 | `v.records_with_tag(recs, tag)` | Filter records by tag byte |
 | `v.label_set(recs)` | Counter map of opcode-labels in use |
+| `v.have(rel)` | Whether a script is readable at all, so a mod can fall back |
 
 The vanilla -> Lua -> vanilla round-trip is byte-perfect (verified on 132 of 132
 vanilla `.bin` files), so `v.load` + return with no edits produces an
