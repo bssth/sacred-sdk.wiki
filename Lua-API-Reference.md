@@ -335,7 +335,7 @@ guard:save("townguard")          -- persist under a name; N.get("townguard") lat
 |---|---|
 | `N.spawn(type, kx, ky)` | Spawn at KompassPos via the hero-sector path; returns an `Npc` or `nil, reason`. |
 | `N.spawn_here(type)` | Spawn at the hero (no coords). |
-| `N.spawn_template(arch, opts)` | THE recommended spawn: build a dev-authored CreateNPC record from `npc_templates.lua` and let the engine create+init it (type-correct stats). |
+| `N.spawn_template(arch, opts)` | THE recommended spawn: build a dev-authored CreateNPC record from `npc_templates.lua` and let the engine create+init it (type-correct stats). Archetypes include `quest_npc`, `friendly_town_guard`, `named_enemy`, `merchant` / `smith` / `trainer`, `named_guard` (a named fighter; `opts.weapon`), `dormant_group` (peaceful until SetGroupState; `opts.group`, `opts.hook`) and `mount` (a horse). See [Runtime NPCs](Runtime-NPCs#fighters-gangs-and-horses). |
 | `N.spawn_item(item_type, kx, ky)` | Spawn a ground item; returns the raw handle (items aren't `cCreature`s). |
 | `N.wrap(handle)` | Wrap an existing numeric handle. |
 | `N.get(name)` / `N.forget(name)` | Look up / drop a saved NPC in the named registry. |
@@ -376,12 +376,25 @@ guard:save("townguard")          -- persist under a name; N.get("townguard") lat
 |---|---|
 | `o:set_name(name)` / `o:name()` | Custom display name. |
 | `o:quest_icon(on)` | Floating "?!" glyph. |
-| `o:teleport(kx, ky)` / `o:walk_to(kx, ky)` | Engine teleport to a point. |
-| `o:bind_quest(name, icon_on)` | Create the engine DlgNPC entry (name + overhead marker); returns the index. |
+| `o:teleport(kx, ky)` / `o:walk_to(kx, ky)` | Engine teleport to a point (`walk_to` is the same teleport). The NPC's home stays behind — see below. |
+| `o:bind_quest(name, icon_on)` | Create the engine DlgNPC entry (name + overhead marker); returns the index. Calling it again re-binds the same entry, which makes a muted NPC talk again. |
+| `o:dialog{ text, buttons }` | The NPC's own dialog node: our text and up to 4 buttons `{ label, on, records }`. `records` run inside the engine on the click, `on(o)` on the heartbeat after. See [Runtime NPCs](Runtime-NPCs#an-npcs-own-dialog-node). |
 | `o:make_quest_giver(name, level)` | One call: immortal + holds post + bind (a walk-up-and-talk NPC). |
-| `o:say(text_key, vanilla_node, voice)` | Speak baked text; with `vanilla_node` does a native by-name swap (see [Dialog Text](Dialog-Text)). |
-| `o:dialog_off()` | Close the armed dialog and clear the marker. |
+| `o:say(text_key, vanilla_node, voice)` | Speak baked text; with `vanilla_node` does a native by-name swap (see [Dialog Text](Dialog-Text)). The override is dropped when the NPC dies, vanishes or its handle is reused. |
+| `o:dialog_off(next_key)` | Close the armed dialog, clear the marker, mute the NPC; `next_key` = its line from then on. |
+| `o:set_talkable(on)` | Ignore clicks (keeps the nameplate) / restore. |
+| `o:icon(kind)` / `o:node(name)` | Vanilla SetIcon (`"offer"`, `"handin"`, `"none"`) / move to another dialog node (window and glyph). |
 | `o:equip(item_type, slot)` | Give a visible item (slot default 0x0D = main hand). |
+
+### Walking and home
+
+| Method | Description |
+|---|---|
+| `o:go(kx, ky [, on_arrive [, opts]])` | Walk there with NPC_Goto, watched: re-sent when stuck ~4 s, put on the spot after `opts.tries` (3). Also moves the NPC's home there. `on_arrive(o, placed)` once. Paused while the NPC talks. |
+| `o:walking()` / `o:arrive()` | Still on the way? / end the walk now: put it there and fire `on_arrive`. |
+| `o:place(kx, ky)` | Teleport and make that spot its home, so it stays around. |
+| `o:home(kx, ky)` | Set the home only (SetNPCState `4d`). The idle AI walks a creature that strays ~3.7 tiles from its home back there. |
+| `o:state(...)` / `o:state_record(...)` | Run / build a SetNPCState record with `Vb.ST` sub-ops; a bound, unmuted NPC gets its dialog node re-bound in the same record. Needs the spawn name. |
 
 ### Companions
 
@@ -399,6 +412,7 @@ guard:save("townguard")          -- persist under a name; N.get("townguard") lat
 | `o:in_dialog()` | Is the player talking to this NPC right now? |
 | `o:on_talk(fn)` | Rising-edge: `fn(self)` once each time the player *starts* talking. Re-arms across death/respawn. |
 | `o:on_talk_end(fn)` | Falling-edge: `fn(self)` once each time the talk window *closes* (use for effects that should land after the player reads the line). |
+| `o:on_answer(fn)` | `fn(self, answer_index)` once per answer on this NPC's window (the level `cCreature+0x150 == 7` dropping). |
 
 ---
 

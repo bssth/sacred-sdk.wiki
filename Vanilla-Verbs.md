@@ -105,7 +105,7 @@ sections are global by default, so they always pay.
 | Builder | Record | Notes |
 |---|---|---|
 | `Vb.teleport(who, pos [, facing])` | Teleport `0x2e` | Jump. For the hero the party comes along. A name the engine cannot resolve teleports the **hero** instead — always pass a name you spawned. |
-| `Vb.npc_goto(who, pos)` | NPC_Goto `0x48` | **live** — walk, with path-finding. Pass **coordinates**; see the caveat at the bottom. |
+| `Vb.npc_goto(who, pos)` | NPC_Goto `0x48` | **live** — walk, with path-finding. Pass **coordinates**; see the caveat at the bottom. The NPC's home pulls it back after a few tiles unless you move the home too — `Npc:go` does both ([Runtime NPCs](Runtime-NPCs#walking-and-an-npcs-home)). The `alt` flag (op `0x66`): walk versus run not confirmed. |
 | `Vb.group_goto(g, pos [, teleport])` | GroupGoto `0x4a` | The same for a whole group. |
 | `Vb.npc_state(who, ...)` | SetNPCState `0x03` | **live** — one or more sub-ops from `Vb.ST`. |
 | `Vb.group_state(g, ...)` | SetGroupState `0x49` | The same for a group (an ambush waking up, a group vanishing). |
@@ -114,12 +114,16 @@ sections are global by default, so they always pay.
 | `Vb.attack(a, t)` | Attack `0x5c` | `a` attacks `t`; the attacker must be awake and hostile first. |
 | `Vb.play_anim(who, anim)` | PlayAnim `0x5b` | **live** — 53, 54, 55, 57, 89, 100 and 154 are ids the shipped scripts use. |
 | `Vb.set_icon(node, kind)` | SetIcon `0x56` | **live** — the glyph over a head: `"offer"` (!), `"handin"` (?), `"none"`. It writes the dialog node's marker, nothing else. |
+| `Vb.declare_node(node [, marker])` | DlgNPC `0x28` | **live** — declare a dialog node at run time, StartCode's own record (the walker appends its 80 bytes to the node table). With Popup it opens a window nobody speaks: `Sc.note` ([Cut Scenes](Cut-Scenes#making-an-npc-speak)). Each run appends another node, so declare one once. |
 
 `Vb.ST` sub-ops: `hostile`, `peaceful`, `wake`, `invulnerable`, `follow`,
 `unfollow`, `no_dialog`, `stay`, `vanish`, and the parameterised
-`ST.hook(section)` (on-death), `ST.group(id)`, `ST.level(n)`,
+`ST.hook(section)` (**live** — on-death, run with the corpse as the context),
+`ST.group(id)`, `ST.level(n)`,
 `ST.node(name)` (**live** — move the NPC to another dialog node, window and
-glyph together), `ST.no_node` (unbind), `ST.anchor(x, y)`.
+glyph together), `ST.no_node` (unbind), `ST.anchor(x, y)` (**live** — the NPC's
+home, in tiles; vanilla writes it next to `ST.node` for a talkable NPC, see
+[Runtime NPCs](Runtime-NPCs#walking-and-an-npcs-home)).
 
 ## Quest journal and compass
 
@@ -168,6 +172,9 @@ quest bit, which follows the hero rather than the world).
 `Vb.create_obj`, `Vb.obj_state`, `Vb.fill_chest`, `Vb.mouse_event` and
 `Vb.set_on_kill` / `set_on_collect` / `set_drop` are covered on their own pages:
 [World Objects](World-Objects) and [Native Quests](Native-Quests#objectives).
+`Vb.create_obj(type, pos, { place = true, give = true, take = ... })` is
+vanilla's quest item lying on the ground
+([World Objects](World-Objects#a-quest-item-on-the-ground)).
 
 ## Zones, barriers and section flow
 

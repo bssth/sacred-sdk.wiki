@@ -8,6 +8,7 @@ Verified on Sacred Gold Steam, build 2.0.2.28 (2006-10-13), live in game.
 
 ## Contents
 - [A chest](#a-chest)
+- [A quest item on the ground](#a-quest-item-on-the-ground)
 - [Loot](#loot)
 - [Clickable objects](#clickable-objects)
 - [Map icons](#map-icons)
@@ -100,6 +101,32 @@ already knows. The SDK asks it to learn one:
 | `sacred.object_by_name(name)` | The handle of a named object. |
 | `sacred.object_at(type, x, y [, r])` | The nearest object of that type within `r` tiles — no name needed at all. |
 | `sacred.section_run(name, handle)` | Run a section with that object as the **context**, for records that act on "this object". |
+
+## A quest item on the ground
+
+The daily fetch quests' target, as the shipped scripts write it (DQ_15054, "The
+Axe of Galadius"): `01 'res:<name>' 02 <type> 04 <pos> 41 'od_<id>' 8e 61`.
+
+```lua
+local S, A, Vb = require "sections", require "actions", require "verbs"
+
+S.define("od_my_axe")                                    -- its Take: section
+sacred.on_trigger("SECTION:od_my_axe", function() ... end)
+A.run(Vb.create_obj(1722, { 2510, 2395, 0 },
+  { res = "res:MY_AXE_NAME", take = "od_my_axe", place = true, give = true }))
+```
+
+* `place` (op `0x8e`) lays it in the world; without it `give` hands the item over
+  straight away. `give` (op `0x61`) makes it a quest item: picked up, it goes to
+  the hero's quest-item list.
+* Picking it up runs the `Take:` section, which reaches Lua as
+  `SECTION:<take>`. Live. `sacred.hero_items()` makes a good second signal: the
+  entry shows up with `where = "quest"`.
+* The object is in the savegame, the `Take:` section is not — define it again
+  every session. `sacred.object_at(type, x, y, r)` tells whether the item still
+  lies there.
+* To drop one where a creature died, use the position name `"CPOS:res:<name>"`
+  in its death hook ([Runtime NPCs](Runtime-NPCs#fighters-gangs-and-horses)).
 
 ## Doors and locks
 

@@ -65,6 +65,17 @@ The id decides the **look**, because the engine reads it:
 | 9000..9499 | Taken: the side-arrow reader rejects them. |
 | 9500+ | Free. Use this for your own side quests. |
 
+Two things about a journal entry that shape a storyline (both live, and true for
+hand-made `sacred.questbook_*` entries as well):
+
+* **A solved entry loses its arrow.** The story arrow is drawn only while the
+  entry's state is below 100. To point the player at the next quest giver the
+  moment a quest is done, start the next story quest right then and let its arrow
+  follow the giver.
+* **An entry holds ten body lines** under its title. Once they are used up,
+  further lines are dropped; for a long chain, move the arrow without a line or
+  start a new quest for the next chapter.
+
 ## The QIS hooks
 
 Each hook is an SDK section named the way the engine expects

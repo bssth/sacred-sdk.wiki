@@ -101,6 +101,18 @@ Sc.play(Sc.walk_to(GUIDE, { sacred.hero_pos() }), Sc.anim(GUIDE, 89))
 Sc.say("MY_GUIDE_NODE")          -- the node name you gave Npc:bind_quest
 ```
 
+Popup binds the node to the hero for the length of the window, the way a signpost
+does. Live: an NPC answered a paid bribe this way, right after the button.
+
+When nobody speaks at all — the hero's own thoughts, a note found on the ground —
+`Sc.note` declares a node of its own the first time (the vanilla DlgNPC record,
+`Vb.declare_node`) and opens it the same way. Live.
+
+```lua
+require("text").named("AXE_NOTE", "The axe is covered in blood, and the tracks lead east.")
+Sc.note("my_axe_note", "AXE_NOTE", function() ... end)   -- on_ok is optional
+```
+
 ## Safety
 
 An open cinema mode swallows actor commands, so:
