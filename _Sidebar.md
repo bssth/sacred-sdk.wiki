@@ -2,6 +2,7 @@
 
 **Getting started**
 - [Home](Home)
+- [Quick Start](Quick-Start)
 - [Installation](Installation)
 - [Writing Your First Mod](Writing-Your-First-Mod)
 
@@ -9,6 +10,7 @@
 - [Quests and Dialog Authoring](Quests-and-Dialog-Authoring)
 - [Native Quests](Native-Quests)
 - [Runtime NPCs](Runtime-NPCs)
+- [Hero Classes](Hero-Classes)
 - [Dialog Text](Dialog-Text)
 - [Dialog Nodes (catalogue)](Dialog-Nodes)
 

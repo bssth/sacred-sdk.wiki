@@ -11,6 +11,7 @@ Verified on Sacred Gold Steam, build 2.0.2.28 (2006-10-13).
 - [Installing the proxy DLL](#installing-the-proxy-dll)
 - [The mod tree](#the-mod-tree)
 - [Verifying the install](#verifying-the-install)
+- [The overlay](#the-overlay)
 - [Rolling back](#rolling-back)
 
 ## How it hangs together
@@ -154,6 +155,18 @@ copy scripts\us\global.res custom\scripts\us\global.res
 The overlay's `Custom/ overrides` panel should then show `redirected` >= 1 with
 `last` pointing at `scripts\us\global.res -> custom\scripts\us\global.res`.
 
+## The overlay
+
+The SDK draws its own window over the game.
+
+| Key | Action |
+|---|---|
+| F12 | Show or hide the overlay, the SDK's messages (`sacred.notify`) included. |
+| F11 | Switch the mouse and keyboard between the overlay and the game. The overlay has them when the game starts, so if the game ignores the mouse, press F11. |
+| F7 | Copy the hero's map position to the clipboard as `X, Y` and write it to the log (`[overlay] F7 -> hero map pos`). These are the coordinates `o:teleport`, zones and `sacred.hero_pos()` use. |
+| F8 | Write the quest book to the log. |
+| F9 / F10 | Clear the runtime trigger ring / write it to the log. |
+
 ## Rolling back
 
 Delete the proxy and restore the original:
@@ -168,6 +181,8 @@ file on the next launch; the SDK is fully reversible.
 
 ## Next steps
 
+- [Quick Start](Quick-Start) — three working mods in 15 minutes, the same
+  tutorial as the [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3802870489).
 - [Writing Your First Mod](Writing-Your-First-Mod) — the three authoring layers
   and your first quest.
 - [Quests and Dialog Authoring](Quests-and-Dialog-Authoring) — the bake-time

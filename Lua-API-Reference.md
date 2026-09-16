@@ -18,10 +18,13 @@ hero pointer isn't resolved yet (menu / loading) they return `nil`/`false`.
 - [Quest book](#quest-book)
 - [Sections, objects and names](#sections-objects-and-names)
 - [State / vars](#statevars)
+- [The vars wrapper](#the-vars-wrapper)
 - [Hero / player](#hero--player)
 - [Data tables](#data-tables)
 - [Diagnostics / engine](#diagnostics--engine)
 - [The npcobj wrapper](#the-npcobj-wrapper)
+- [The persona wrapper](#the-persona-wrapper)
+- [Hero classes](#hero-classes)
 - [The zones wrapper](#the-zones-wrapper)
 
 ---
@@ -72,7 +75,7 @@ Attach Lua callbacks that fire at game-time. See
 | `sacred.clear_triggers()` | Drop all registered trigger handlers (for clean re-bake). |
 | `sacred.on_tick(fn)` | `fn()` is pcalled ~every 250 ms while in-world — ideal for polling hero position / NPC state. |
 | `sacred.on_world_load(fn)` | `fn()` fires once per process, the moment the FunkCode walker captures `cQuestManager` (a save is loaded). The place to call `questbook_register`. |
-| `sacred.notify(text)` | Top-of-screen gold toast banner via the SDK overlay. Returns `true` if queued, `false` if throttled/deduped/empty. |
+| `sacred.notify(text)` | Top-of-screen gold toast banner via the SDK overlay, so it is not seen while the overlay is hidden (F12). Returns `true` if queued, `false` if throttled/deduped/empty. |
 
 `sacred.notify` is anti-overflow: 256-byte cap, 750 ms minimum gap, back-to-back
 duplicate dedup, queue capped at 8 (oldest evicted), each toast lives ~4.5 s.
@@ -227,6 +230,23 @@ backed by the `cQuestManager` array. Values persist inside the save game. See
 
 The `ctx:get_var` / `ctx:set_var` methods are the convenience form (first value
 as an integer) — see the [ctx table](#the-ctx-table).
+
+### The vars wrapper
+
+`local V = require "vars"` — the engine's script variables, the ones vanilla
+quests test and every savegame carries. Names are 1 to 31 characters and
+case-insensitive; give yours a prefix so they never meet vanilla ones.
+
+| Call | Description |
+|---|---|
+| `V.get(name [, default])` | The value, or `default` when the variable does not exist. |
+| `V.set(name, value)` | Set it, creating it when missing. Needs a loaded world. |
+| `V.inc(name [, n])` / `V.dec(name [, n])` | Add or subtract `n` (default 1), as vanilla IncVar / DecVar do. |
+| `V.set_bit(name, b)` / `V.clear_bit(name, b)` / `V.bit(name, b)` | Bits 0..31. The name `"HeroQBit"` addresses the hero's own quest bits, which travel with the hero's save (SDK bits 150-159). |
+| `V.all(prefix)` / `V.dump(prefix)` | The variables with a prefix / write them to the log. |
+| `V.on_ready(fn)` | `fn(loaded)` once per world: when its scripts are loaded and the hero has been in it for about 2 s. `loaded` is true after a savegame load. The moment to spawn, arm zones and read saved state; anything created earlier does not appear. |
+| `V.is_ready()` | True while the world the last `on_ready` ran for is still the current one. Check it in `on_tick`. |
+| `V.world()` | The world serial (`sacred.world_serial()`) the last `on_ready` ran for. |
 
 ---
 
@@ -400,7 +420,7 @@ guard:save("townguard")          -- persist under a name; N.get("townguard") lat
 
 | Method | Description |
 |---|---|
-| `o:make_companion(quest_id)` | Party-follow + fights for the hero; pass `quest_id` to also list it in the roster panel. |
+| `o:make_companion(quest_id [, opts])` | The engine's follow command: follows the hero, on his side, keeps its level, portrait in the party panel. `opts.combat = true` gives the hireling AI (attacks what the hero attacks); default: follows and defends itself. `quest_id` is ignored. |
 | `o:dismiss()` | Stop following, restore neutral AI, leave the panel. |
 | `o:despawn()` | Clean engine removal (the `Npc` is dead after this). |
 | `o:set_disposition(d)` | `'hostile'` / `'ally'` / `'neutral'`; re-aggros immediately. |
@@ -413,6 +433,33 @@ guard:save("townguard")          -- persist under a name; N.get("townguard") lat
 | `o:on_talk(fn)` | Rising-edge: `fn(self)` once each time the player *starts* talking. Re-arms across death/respawn. |
 | `o:on_talk_end(fn)` | Falling-edge: `fn(self)` once each time the talk window *closes* (use for effects that should land after the player reads the line). |
 | `o:on_answer(fn)` | `fn(self, answer_index)` once per answer on this NPC's window (the level `cCreature+0x150 == 7` dropping). |
+
+---
+
+## The persona wrapper
+
+`local P = require "persona"` — a named NPC that is spawned once and adopted
+again after every savegame load, instead of being spawned twice. Full description:
+[Runtime NPCs](Runtime-NPCs#characters-that-survive-a-save-persona).
+
+| Call | Description |
+|---|---|
+| `P.define(id, spec)` | `spec.type` (required), `name`, `template`, `sub_id`, `home = {x, y}`, `immortal`, `hp`, `companion`, `setup(o, adopted)`. `id`: at most 10 characters. |
+| `P.watch()` | Bring every persona into each ready world; keep positions, immortality and walks on the heartbeat. |
+| `P.get(id)` / `P.ensure_all()` | Look one up / bring all in now. |
+| `p:npc()` | The `Npc` wrapper, or `nil`. |
+| `p:move_to(x, y [, walk])` / `p:companion(on)` / `p:immortal(on)` | Walk there (or place with `walk = false`), join or leave the party, switch immortality. |
+
+---
+
+## Hero classes
+
+`local CM = require "classmod"` — a playable class slot with another creature's
+body. Full page: [Hero Classes](Hero-Classes).
+
+| Call | Description |
+|---|---|
+| `CM.replace(class, spec)` | `class`: `C.SERAPHIM` ... `C.DAEMON` from `require "classes"`, or the key string. `spec.name`, `spec.info`, `spec.body` (a creature type, or `{ [6] = day, [7] = night }` for the Vampiress), `spec.parts = false`, `spec.portrait = false`, `spec.armor = true`, `spec.preview_items = true`. |
 
 ---
 

@@ -20,6 +20,9 @@ injected at startup.
   per shipped record ([Vanilla Verbs](Vanilla-Verbs)).
 - **Spawn living NPCs at runtime** — guards, enemies, quest-givers, companions —
   set their stance, faction, equipment, level and AI, no FunkCode edits.
+- **Play a class with another creature's body** — the Dwarf as Wilbur, the Battle
+  Mage as Alcalata — keeping the class's skills and combat arts
+  ([Hero Classes](Hero-Classes)).
 - **Give an NPC custom spoken dialog** that renders in the game's own talk window
   ([Dialog Text](Dialog-Text)).
 - **React to game events** from Lua — trigger handlers, talk detection, per-tick
@@ -31,6 +34,7 @@ injected at startup.
 
 | If you want to… | Read |
 |---|---|
+| Build three working mods in 15 minutes | [Quick Start](Quick-Start), also a [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3802870489) |
 | Install the SDK | [Installation](Installation) |
 | Write your first mod | [Writing Your First Mod](Writing-Your-First-Mod) |
 | Author quests, dialog & state | [Quests and Dialog Authoring](Quests-and-Dialog-Authoring) |
@@ -40,9 +44,15 @@ injected at startup.
 | React when the hero walks somewhere, or close a road | [Zones and Barriers](Zones-and-Barriers) |
 | Stage a cut scene | [Cut Scenes](Cut-Scenes) |
 | Spawn NPCs & companions at runtime | [Runtime NPCs](Runtime-NPCs) |
+| Play a class with another creature's body | [Hero Classes](Hero-Classes) |
 | Give an NPC custom talk-window text | [Dialog Text](Dialog-Text) |
 | Look up a `sacred.*` function | [Lua API Reference](Lua-API-Reference) |
 | Understand how the SDK works internally | [Reverse Engineering](Reverse-Engineering) |
+
+## Community
+
+- [Quick start guide on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3802870489)
+- [DarkMatters forum thread](https://darkmatters.org/forums/index.php?/topic/73326-sacred-gold-underworld-modding-sdk-with-lua-support): questions, bug reports, mods
 
 ## Design rules
 

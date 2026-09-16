@@ -7,6 +7,10 @@ running real Lua callbacks at game-time.
 
 Verified on Sacred Gold Steam, build 2.0.2.28 (2006-10-13).
 
+> New to the SDK? [Quick Start](Quick-Start) builds three working runtime mods
+> step by step: a message, a hero class with an NPC's body, a companion with an
+> ambush. It is also published as a [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3802870489).
+
 ## Contents
 - [TL;DR](#tldr)
 - [Authoring styles](#authoring-styles)
@@ -233,6 +237,14 @@ game script at their path under `custom/lua/bin/`.
 3. If your mod transforms vanilla, make sure the pre-decompiled snapshot is at
    `custom/lua/_vanilla/<rel>.lua`.
 4. Restart Sacred — the bake runs once, on attach.
+
+**The log has no line for my file.** Windows hides file extensions by default,
+so a file saved from Notepad as `hello.lua` can be `hello.lua.txt`, which the
+bake ignores. Turn on *View > File name extensions* in File Explorer, and save
+from Notepad with *Save as type: All files*.
+
+**The game ignores the mouse.** The SDK overlay has the input; press F11
+([the overlay](Installation#the-overlay)).
 
 **Game crashes after I save my mod.** You probably emitted invalid bytecode;
 Sacred's interpreter is not forgiving. Roll back, relaunch, and iterate in

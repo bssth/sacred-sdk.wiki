@@ -25,6 +25,21 @@ local sword = N.spawn_item(0x1234, 2790, 2280)  -- drop an item on the ground
   townsperson, quest NPC, companion…) with one surgical delta per option.
 - Persist a reference so it survives re-fires of your setup code:
   `local cap = N.spawn(...):save("captain")` then later `N.get("captain")`.
+  A character that must also survive a savegame load is a
+  [persona](#characters-that-survive-a-save-persona).
+
+### A name is unique
+
+A template's `name` (`"res:KEY"`) is the creature's script name, and the engine
+keeps one creature per name. A CreateNPC record with a name that is already in the
+world creates nothing, so `spawn_template` returns `nil`; the engine sends the
+existing creature to the record's position instead. Live: four `named_enemy`
+brigands spawned under one name gave a single brigand, and the log showed that
+brigand teleported once for every extra record.
+
+Give every named creature its own key, or leave `name` out for creatures nothing
+addresses by name (an ambush, a crowd). A creature without a name shows its
+type's own name on the nameplate.
 
 ## Identity & appearance
 
@@ -149,8 +164,9 @@ cap:dialog{ text = "CAPMILES_GREET",
   } }
 ```
 
-Up to four buttons. Labels are `res:<id>` (1024 OK, 1037 Accept, 1038 Reject) or
-a `res:<KEY>` baked with text.lua; `on` runs on the heartbeat after the click.
+Up to four buttons. Labels are `res:<id>` (1024 OK, 1037 Accept, 1038 Reject;
+`sections.lua` has them as `S.OK`, `S.ACCEPT`, `S.REJECT`) or a `res:<KEY>` baked
+with text.lua; `on` runs on the heartbeat after the click.
 
 A button can also carry **records** that run inside the engine at the moment of
 the click, before `on`. That is how a price is paid: the check and the payment
@@ -176,17 +192,78 @@ a second window, redefine the node (`o:dialog{...}` again) and open it with
 ## Companions
 
 ```lua
-cap:make_companion(QUEST_ID)   -- follows the hero, fights for him
-cap:dismiss()                  -- stop following, restore neutral AI
+cap:make_companion(0, { combat = true })   -- follows the hero, joins his fights
+cap:dismiss()                              -- stop following, restore neutral AI
 ```
 
-`make_companion` makes the NPC leash to the hero and treat him as friend (the
-follow/fight behavior is independent of the roster UI).
+`make_companion` sends the engine's own follow command (0x10B, what the script
+keyword `follow` does). The NPC follows the hero on a leash, is on the hero's
+side, keeps its level and gets a portrait in the party panel. With
+`{ combat = true }` it gets the hireling AI and attacks what the hero attacks;
+without it, it follows and only defends itself. The first argument, a quest id,
+is accepted for older scripts and ignored.
+
+The [Quick Start](Quick-Start#mod-3-a-companion-and-an-ambush) companion keeps
+"he joined" in an engine variable and calls `make_companion` again from its
+persona's `setup`, which runs after every load.
 
 Companions also show up in the game's own escort panel: the SDK registers them
 in the hero's party vector through the engine's own command, the same one the
 script keyword `follow` uses (`sacred.npc_roster_add` / `roster_remove`, and
 `sacred.roster_dump()` as the diagnostic).
+
+## Characters that survive a save (persona)
+
+A savegame brings runtime NPCs back with the same handles, so a mod that spawns
+in `V.on_ready` adds a second copy on every load. `persona.lua` handles that: a
+character is spawned once, and after every load the same creature is adopted.
+
+```lua
+local P   = require "persona"
+local NPC = require "npc"
+
+local roch = P.define("roch", {
+  type = NPC.ROCHEFORD, name = "res:ROCH_NAME",
+  home = { 2713, 2196 },               -- where he first appears
+  immortal = true,                     -- not allowed to die
+  setup = function(o, adopted)         -- after every spawn and every adopt
+    o:stance(1, 7)
+    o:bind_quest("Rocheford", true)
+  end,
+})
+P.watch()                              -- bring every persona into each world
+
+roch:move_to(2626, 2072)               -- he walks there, and the spot is remembered
+roch:companion(true)                   -- joins the party
+local o = roch:npc()                   -- the npcobj wrapper, or nil
+```
+
+| Spec field | Meaning |
+|---|---|
+| `type` | Creature type. Required. |
+| `name` | `"res:KEY"`: the nameplate and the script name, [unique](#a-name-is-unique). |
+| `template` | The `npc_templates` archetype. Default `quest_npc`. |
+| `sub_id` | Optional CreateNPC sub id. |
+| `home` | `{ x, y }` where he first appears. Without it, and without a remembered spot, he appears at the hero. |
+| `immortal`, `hp` | Not allowed to die: health is kept at `hp` (default 100000), and a fallen persona is revived, or placed again where he fell. Immortality is set on the creature **type**, so use a type no ordinary enemy has. |
+| `companion` | Join the party again after being placed again. |
+| `setup(o, adopted)` | Runs after every spawn and every adopt. `adopted` is true when the creature came back from the savegame. |
+
+| Call | Effect |
+|---|---|
+| `P.define(id, spec)` | Define or redefine. `id` has at most 10 characters and names the engine variables `SDKNPC_<id>_H`, `_X` and `_Y`. |
+| `P.watch()` | In every ready world, bring each persona in. On the heartbeat, remember where each stands (every ~5 s), keep immortal ones alive, and send a stuck walk again. |
+| `P.get(id)` / `P.ensure_all()` | Look one up / bring all in now. |
+| `p:npc()` | The `Npc`, or `nil` while he is not in this world. |
+| `p:move_to(x, y [, walk])` | Walk there and remember the spot. `walk = false` places him. |
+| `p:companion(on [, quest_id])` | Join the party with combat AI, or leave it. |
+| `p:immortal(on)` | Switch immortality. |
+| `p:icon(kind)` / `p:node(name)` / `p:say(...)` | The `Npc` methods of the same names. |
+
+The handle lives in the engine variable `SDKNPC_<id>_H`, which the savegame
+carries. After a load the persona wraps that handle if it still holds a creature
+of its type. Only if it does not is a new one spawned: at the remembered spot
+(`_X`, `_Y`), else at `home`, else at the hero.
 
 ## Shop keepers and trainers
 
