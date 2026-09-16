@@ -39,6 +39,12 @@ overrides `bin/<rel>/<name>.bin`. The per-class folders are `TYPE_NPC_*`
 (`TYPE_NPC_GLADIATOR`, `TYPE_NPC_SERAPHIM`, ...); inside each, `QuestCode`,
 `FunkCode`, `StartCode`, and `QuestPoolCode` are the script files.
 
+What a mod returns replaces the whole file at its path. A runtime mod, one that
+only registers callbacks and ends in `return {}`, bakes to an empty file: put it
+in `custom/lua/mods/<name>.lua`, a folder that mirrors no game file. Saved as
+`custom/lua/bin/TYPE_NPC_GLADIATOR/FunkCode.lua`, it would hand the game an empty
+`FunkCode.bin` for that class.
+
 ## Authoring styles
 
 There are three layers, top to bottom. Use the highest one that covers your
@@ -194,8 +200,10 @@ to pick up Lua edits.
 ## Examples
 
 Copy-paste starters live in `sdk/custom/lua/examples/` (the framework tree).
-Drop one into your own `custom/lua/bin/<class>/<name>.lua` and tweak — files
-under `examples/` are never baked, so copying is the point.
+Files under `examples/` are never baked, so copying is the point. The runtime
+ones that end in `return {}` (`07`, `08`, `09`, `14`, `15`) go to
+`custom/lua/mods/<name>.lua`. The ones that return records replace the whole
+game script at their path under `custom/lua/bin/`.
 
 | File | Purpose |
 |---|---|
@@ -219,7 +227,9 @@ under `examples/` are never baked, so copying is the point.
 
 **The mod didn't apply in game.**
 1. Check `sdk/logs/sdk_loaded.log` for `[lua_bake] baked '...' -> '...'`.
-2. Check that `custom/bin/<rel>/<name>.bin` exists and has a plausible size.
+2. Check that `custom/bin/<rel>/<name>.bin` exists and has a plausible size. A
+   runtime mod in `custom/lua/mods/` bakes to an empty `custom/mods/<name>.bin`;
+   that is expected.
 3. If your mod transforms vanilla, make sure the pre-decompiled snapshot is at
    `custom/lua/_vanilla/<rel>.lua`.
 4. Restart Sacred — the bake runs once, on attach.
