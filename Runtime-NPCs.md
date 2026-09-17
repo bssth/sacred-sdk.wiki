@@ -247,6 +247,7 @@ local o = roch:npc()                   -- the npcobj wrapper, or nil
 | `home` | `{ x, y }` where he first appears. Without it, and without a remembered spot, he appears at the hero. |
 | `immortal`, `hp` | Not allowed to die: health is kept at `hp` (default 100000), and a fallen persona is revived, or placed again where he fell. Immortality is set on the creature **type**, so use a type no ordinary enemy has. |
 | `companion` | Join the party again after being placed again. |
+| `when` | A function: the persona exists only in worlds where it returns true. A storyline for one class passes `require("classes").only(C.VAMPIRESS).active` ([a mod for some classes](Lua-API-Reference#a-mod-for-some-classes)). |
 | `setup(o, adopted)` | Runs after every spawn and every adopt. `adopted` is true when the creature came back from the savegame. |
 
 | Call | Effect |

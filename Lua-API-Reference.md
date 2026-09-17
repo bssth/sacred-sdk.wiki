@@ -25,6 +25,7 @@ hero pointer isn't resolved yet (menu / loading) they return `nil`/`false`.
 - [The npcobj wrapper](#the-npcobj-wrapper)
 - [The persona wrapper](#the-persona-wrapper)
 - [Hero classes](#hero-classes)
+- [A mod for some classes](#a-mod-for-some-classes)
 - [The zones wrapper](#the-zones-wrapper)
 
 ---
@@ -255,6 +256,8 @@ case-insensitive; give yours a prefix so they never meet vanilla ones.
 | Function | Description |
 |---|---|
 | `sacred.hero_pos()` | Hero world coords `x, y` (KompassPos space), or `nil` if not resolved. |
+| `sacred.hero_type()` | The hero's creature type, or `nil` with no hero: 1 Seraphim, 2 Gladiator, 3 Battle Mage, 4 Dark Elf, 5 Wood Elf, 6 and 7 Vampiress (day, vampire form), 8 Dwarf, 9 Daemon. |
+| `sacred.set_new_game_spawn(kx, ky [, hero_types])` | Every new game starts the hero at `(kx, ky)` instead of the campaign start; savegame loads are never moved. `hero_types = { 6, 7 }` limits it to those heroes, and any other hero starts where the campaign puts him (the log says `hijack dropped`). No arguments: off. |
 | `sacred.give_gold(N)` | Global form of `ctx:give_gold` — usable from `on_tick`/`on_world_load`; `N>0` grants, `N<0` charges. |
 | `sacred.set_spawn(kx, ky)` | Teleport the active hero to KompassPos now; returns bool (false until the hero chain resolves). |
 | `sacred.arm_spawn_teleport(kx, ky)` | Arm a one-shot rewrite of the engine's own campaign start placement to `(kx, ky)`. Call from `on_world_load`. |
@@ -444,7 +447,7 @@ again after every savegame load, instead of being spawned twice. Full descriptio
 
 | Call | Description |
 |---|---|
-| `P.define(id, spec)` | `spec.type` (required), `name`, `template`, `sub_id`, `home = {x, y}`, `immortal`, `hp`, `companion`, `setup(o, adopted)`. `id`: at most 10 characters. |
+| `P.define(id, spec)` | `spec.type` (required), `name`, `template`, `sub_id`, `home = {x, y}`, `immortal`, `hp`, `companion`, `when`, `setup(o, adopted)`. `id`: at most 10 characters. |
 | `P.watch()` | Bring every persona into each ready world; keep positions, immortality and walks on the heartbeat. |
 | `P.get(id)` / `P.ensure_all()` | Look one up / bring all in now. |
 | `p:npc()` | The `Npc` wrapper, or `nil`. |
@@ -460,6 +463,39 @@ body. Full page: [Hero Classes](Hero-Classes).
 | Call | Description |
 |---|---|
 | `CM.replace(class, spec)` | `class`: `C.SERAPHIM` ... `C.DAEMON` from `require "classes"`, or the key string. `spec.name`, `spec.info`, `spec.body` (a creature type, or `{ [6] = day, [7] = night }` for the Vampiress), `spec.parts = false`, `spec.portrait = false`, `spec.armor = true`, `spec.preview_items = true`. |
+
+---
+
+## A mod for some classes
+
+`require "classes"` also tells a mod which class the hero is, and scopes a mod to
+some classes. Every mod runs in every game, so a storyline written for one class
+registers its runtime code through a scope; heroes of other classes play the
+vanilla campaign.
+
+```lua
+local C    = require "classes"
+local ONLY = C.only(C.VAMPIRESS)
+
+ONLY.on_ready(function(loaded) ... end)      -- V.on_ready, a Vampiress world only
+ONLY.on_tick(function() ... end)             -- sacred.on_tick, a Vampiress world only
+sacred.set_new_game_spawn(2796, 2261, ONLY.types)   -- { 6, 7 }
+P.define("roch", { type = NPC.ROCHEFORD, when = ONLY.active, ... })
+NV.keep_givers_talking(ONLY.active)
+```
+
+| Call | Description |
+|---|---|
+| `C.hero()` | The hero's class entry (`C.DWARF`, ...), or `nil` in a menu. |
+| `C.hero_is(...)` | Is the hero of one of these classes? Entries, keys (`"DWARF"`), dirs or abbreviations. |
+| `C.by_type(t)` | The class of a hero creature type. Each entry's `types` lists its own. |
+| `C.only(...)` | A scope for those classes: `on_ready(fn)`, `on_tick(fn)`, `active()` and `types`. Each world logs once whether the scope runs (`[classes] hero type 8 (Dwarf): the mod for Vampiress is skipped`). |
+
+`active` is the `when` argument that `persona` (`spec.when`),
+`novanilla.keep_markers_hidden`, `novanilla.keep_givers_talking` and
+`openworld.keep_open` accept. Section triggers need no scope: their sections run
+only from the mod's own records. The SDK's Vampiress storyline
+(`bin/TYPE_NPC_VAMPIRELADY/FunkCode.lua`) is written this way.
 
 ---
 
